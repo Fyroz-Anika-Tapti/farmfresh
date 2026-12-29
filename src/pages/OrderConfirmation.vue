@@ -54,8 +54,14 @@
         <RouterLink to="/shop" class="btn btn-primary rounded-pill px-4">
           Continue Shopping
         </RouterLink>
-        <RouterLink to="/orders" class="btn btn-outline-primary rounded-pill px-4 ms-2">
-          Track My Orders
+        <RouterLink
+          :to="`/track-order/${order.id}`"
+          class="btn btn-outline-primary rounded-pill px-4 ms-2"
+        >
+          Track This Order
+        </RouterLink>
+        <RouterLink to="/orders" class="btn btn-link rounded-pill px-4 ms-2">
+          My Orders
         </RouterLink>
       </div>
     </div>

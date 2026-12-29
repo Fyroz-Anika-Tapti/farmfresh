@@ -55,6 +55,36 @@
             <hr>
             <div class="d-flex justify-content-between"><strong>Total</strong><strong class="text-primary">৳{{ order.total_amount }}</strong></div>
           </div>
+
+          <div class="border rounded p-4 mt-4">
+            <h5>Billing & Payment</h5>
+            <hr>
+            <div class="mb-2">
+              <span class="text-muted">Payment Method</span>
+              <div><strong>{{ order.payment_method || '-' }}</strong></div>
+            </div>
+            <div class="mb-2">
+              <span class="text-muted">Phone</span>
+              <div><strong>{{ order.customer_phone || '-' }}</strong></div>
+            </div>
+            <div class="mb-3">
+              <span class="text-muted">Delivery Address</span>
+              <div><strong>{{ order.shipping_address || '-' }}</strong></div>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between mb-2">
+              <span>Paid Amount</span>
+              <strong class="text-success">৳{{ Number(order.paid_amount || 0).toFixed(2) }}</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span>Due Amount</span>
+              <strong class="text-danger">৳{{ Number(order.due_amount || 0).toFixed(2) }}</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span>Payment Status</span>
+              <strong>{{ order.payment_status || '-' }}</strong>
+            </div>
+          </div>
         </div>
       </div>
     </div>

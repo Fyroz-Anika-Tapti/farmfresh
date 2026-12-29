@@ -21,6 +21,7 @@
             <tr>
               <th>Order Number</th>
               <th>Order Date</th>
+              <th>Products</th>
               <th>Total</th>
               <th>Status</th>
               <th></th>
@@ -30,6 +31,11 @@
             <tr v-for="order in orders" :key="order.id">
               <td><strong>{{ order.order_number }}</strong></td>
               <td>{{ formatDate(order.order_date) }}</td>
+              <td>
+                <div v-for="item in order.items" :key="item.name" class="small">
+                  {{ item.name }} × {{ item.quantity }} {{ item.unit }}
+                </div>
+              </td>
               <td>৳{{ Number(order.total_amount).toFixed(2) }}</td>
               <td><span class="badge bg-primary">{{ order.status }}</span></td>
               <td>

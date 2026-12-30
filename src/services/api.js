@@ -10,4 +10,16 @@ api.interceptors.request.use(config => {
   return config
 })
 
+api.interceptors.response.use(
+  response => response,
+  error => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('safeprotein_token')
+      localStorage.removeItem('safeprotein_customer')
+      window.dispatchEvent(new Event('safeprotein-auth-changed'))
+    }
+    return Promise.reject(error)
+  }
+)
+
 export default api

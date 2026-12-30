@@ -30,6 +30,16 @@ const routes = [
     component: () => import('../pages/Account.vue')
   },
   {
+    path: '/profile',
+    component: () => import('../pages/Profile.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/wishlist',
+    component: () => import('../pages/Wishlist.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/orders',
     name: 'my-orders',
     component: () => import('../pages/MyOrders.vue')
@@ -49,6 +59,12 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth && !localStorage.getItem('safeprotein_token')) {
+    return { path: '/account', query: { redirect: to.fullPath } }
+  }
 })
 
 export default router

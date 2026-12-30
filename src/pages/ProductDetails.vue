@@ -59,6 +59,14 @@
           </div>
 
           <button
+            class="btn btn-outline-danger rounded-pill px-4 py-3"
+            @click="toggleWishlist"
+          >
+            <i class="fa fa-heart me-2"></i>
+            {{ isWishlisted ? 'Remove Wishlist' : 'Add Wishlist' }}
+          </button>
+
+          <button
             class="btn btn-primary rounded-pill px-5 py-3"
             :disabled="product.stock < 1 || quantity < 1 || quantity > product.stock"
             @click="addToCart"
@@ -91,14 +99,16 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import api from '../services/api'
 import { getProductImage } from '../utils/productImages'
 
 const route = useRoute()
+const router = useRouter()
 const store = useStore()
 const quantity = ref(1)
+const isWishlisted = ref(false)
 const product = ref({
     name: 'Product Not Found',
     category: '',
@@ -115,8 +125,38 @@ async function loadProduct() {
       ...response.data.product,
       image: getProductImage(response.data.product)
     }
+    await loadWishlistStatus()
   } catch (error) {
     console.error('Could not load product:', error)
+  }
+}
+
+async function loadWishlistStatus() {
+  if (!localStorage.getItem('safeprotein_token')) return
+  try {
+    const response = await api.get('/wishlist')
+    isWishlisted.value = (response.data.items || [])
+      .some(item => item.product_id === product.value.id)
+  } catch (error) {
+    console.error('Could not load wishlist:', error)
+  }
+}
+
+async function toggleWishlist() {
+  if (!localStorage.getItem('safeprotein_token')) {
+    router.push('/account')
+    return
+  }
+  try {
+    if (isWishlisted.value) {
+      await api.delete('/wishlist/' + encodeURIComponent(product.value.id))
+      isWishlisted.value = false
+    } else {
+      await api.post('/wishlist', { product_id: product.value.id })
+      isWishlisted.value = true
+    }
+  } catch (error) {
+    alert(error.response?.data?.message || 'Could not update wishlist.')
   }
 }
 

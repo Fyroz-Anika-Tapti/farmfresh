@@ -52,11 +52,12 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import api from '../services/api'
 
 const router = useRouter()
+const route = useRoute()
 const mode = ref('login')
 const submitting = ref(false)
 const errorMessage = ref('')
@@ -66,6 +67,12 @@ const form = ref({
   phone: '',
   password: '',
   password_confirmation: ''
+})
+
+onMounted(() => {
+  if (localStorage.getItem('safeprotein_token')) {
+    router.replace('/profile')
+  }
 })
 
 async function submit() {
@@ -79,7 +86,8 @@ async function submit() {
     )
     localStorage.setItem('safeprotein_token', response.data.token)
     localStorage.setItem('safeprotein_customer', JSON.stringify(response.data.customer))
-    router.push('/orders')
+    window.dispatchEvent(new Event('safeprotein-auth-changed'))
+    router.push(route.query.redirect || '/profile')
   } catch (error) {
     const errors = error.response?.data?.errors
     errorMessage.value =

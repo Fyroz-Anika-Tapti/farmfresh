@@ -54,8 +54,11 @@
                             </a>
 
                             <div class="dropdown-menu rounded">
-                                <RouterLink to="/orders" class="dropdown-item">My Orders</RouterLink>
-                                <RouterLink to="/account" class="dropdown-item">Login / Register</RouterLink>
+                                <RouterLink v-if="isAuthenticated" to="/profile" class="dropdown-item">My Profile</RouterLink>
+                                <RouterLink v-if="isAuthenticated" to="/wishlist" class="dropdown-item">My Wishlist</RouterLink>
+                                <RouterLink v-if="isAuthenticated" to="/orders" class="dropdown-item">My Orders</RouterLink>
+                                <RouterLink v-if="!isAuthenticated" to="/account" class="dropdown-item">Login / Register</RouterLink>
+                                <button v-if="isAuthenticated" class="dropdown-item" @click="logout">Logout</button>
                                 <RouterLink to="/cart" class="dropdown-item">My Cart</RouterLink>
                                 <RouterLink to="/shop" class="dropdown-item">Shop</RouterLink>
                             </div>
@@ -337,14 +340,42 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
+import api from '../services/api'
 
 const router = useRouter()
 const store = useStore()
 const cartCount = computed(() => store.getters.cartCount)
 const cartTotal = computed(() => store.getters.cartTotal)
+const isAuthenticated = ref(Boolean(localStorage.getItem('safeprotein_token')))
+
+function syncAuth() {
+    isAuthenticated.value = Boolean(localStorage.getItem('safeprotein_token'))
+}
+
+async function logout() {
+    try {
+        await api.post('/logout')
+    } finally {
+        localStorage.removeItem('safeprotein_token')
+        localStorage.removeItem('safeprotein_customer')
+        syncAuth()
+        window.dispatchEvent(new Event('safeprotein-auth-changed'))
+        router.push('/account')
+    }
+}
+
+onMounted(() => {
+    window.addEventListener('safeprotein-auth-changed', syncAuth)
+    window.addEventListener('storage', syncAuth)
+})
+
+onBeforeUnmount(() => {
+    window.removeEventListener('safeprotein-auth-changed', syncAuth)
+    window.removeEventListener('storage', syncAuth)
+})
 
 const searchText = ref('')
 const selectedCategory = ref('')

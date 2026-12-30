@@ -81,6 +81,13 @@
                     </p>
 
                     <button
+                      class="btn btn-outline-danger rounded-pill px-3 me-2"
+                      :class="{ active: wishlistIds.has(product.id) }"
+                      @click="toggleWishlist(product)"
+                    >
+                      <i class="fa fa-heart"></i>
+                    </button>
+                    <button
                       class="btn btn-primary rounded-pill px-4"
                       @click="addToCart(product)"
                     >
@@ -108,18 +115,20 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import api from '../services/api'
 import { normalizeProductImages } from '../utils/productImages'
 
 const route = useRoute()
+const router = useRouter()
 const store = useStore()
 const search = ref('')
 const selectedCategory = ref('All')
 const fixedCategories = ['All', 'Cattle', 'Poultry', 'Eggs', 'Dairy Products']
 const categories = ref(fixedCategories)
 const products = ref([])
+const wishlistIds = ref(new Set())
 let searchTimer = null
 
 async function loadCategories() {
@@ -153,7 +162,37 @@ onMounted(async () => {
 
   await loadCategories()
   await loadProducts()
+  await loadWishlist()
 })
+
+async function loadWishlist() {
+  if (!localStorage.getItem('safeprotein_token')) return
+  try {
+    const response = await api.get('/wishlist')
+    wishlistIds.value = new Set((response.data.items || []).map(item => item.product_id))
+  } catch (error) {
+    console.error('Could not load wishlist:', error)
+  }
+}
+
+async function toggleWishlist(product) {
+  if (!localStorage.getItem('safeprotein_token')) {
+    router.push('/account')
+    return
+  }
+  try {
+    if (wishlistIds.value.has(product.id)) {
+      await api.delete('/wishlist/' + encodeURIComponent(product.id))
+      wishlistIds.value.delete(product.id)
+    } else {
+      await api.post('/wishlist', { product_id: product.id })
+      wishlistIds.value.add(product.id)
+    }
+    wishlistIds.value = new Set(wishlistIds.value)
+  } catch (error) {
+    alert(error.response?.data?.message || 'Could not update wishlist.')
+  }
+}
 
 watch(search, () => {
   clearTimeout(searchTimer)

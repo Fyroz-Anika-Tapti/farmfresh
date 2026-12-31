@@ -20,34 +20,7 @@
     <!-- Services End -->
 
 
-    <!-- Products Offer Start -->
-    <div class="container-fluid bg-light py-5">
-      <div class="container">
-        <div class="row g-4">
-          <div v-for="offer in offers" :key="offer.title"
-               class="col-lg-6">
-            <div class="d-flex align-items-center justify-content-between
-                        border bg-white rounded p-4 h-100">
-              <div>
-                <p class="text-muted mb-3">{{ offer.subtitle }}</p>
-                <h3 class="text-primary">{{ offer.title }}</h3>
-                <h1 class="display-3 text-secondary mb-0">
-                  {{ offer.discount }}
-                  <span class="text-primary fw-normal">Off</span>
-                </h1>
-                <RouterLink to="/shop"
-                  class="btn btn-primary rounded-pill mt-3 px-4">
-                  Shop Now
-                </RouterLink>
-              </div>
-              <img :src="offer.image" class="img-fluid"
-                   style="max-width: 150px" :alt="offer.title">
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- Products Offer End -->
+    
 
 
     <!-- Our Products Start -->

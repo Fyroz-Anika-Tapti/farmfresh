@@ -70,7 +70,10 @@ async function removeItem(productId) {
 }
 
 function addToCart(item) {
-  store.dispatch('addToCart', item)
+  store.dispatch('addToCart', {
+    ...item,
+    id: item.product_id
+  })
   alert(item.name + ' added to cart!')
 }
 </script>

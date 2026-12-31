@@ -129,6 +129,7 @@ async function loadProduct() {
   } catch (error) {
     console.error('Could not load product:', error)
   }
+
 }
 
 async function loadWishlistStatus() {

@@ -80,7 +80,7 @@
                 <div class="col-md-4 col-lg-3 text-center text-lg-start">
                     <div class="d-inline-flex align-items-center">
                         <RouterLink to="/" class="navbar-brand p-0">
-                            <h1 class="display-5 text-primary m-0">
+                            <h1 class="display-7 text-primary m-2">
                                 <i class="fas fa-shopping-bag text-secondary me-2"></i>
                                 Safe Protein
                             </h1>
@@ -244,7 +244,7 @@
                         <!-- Mobile Logo -->
                         <RouterLink to="/" class="navbar-brand d-block d-lg-none">
                             <h1 class="display-5 text-secondary m-0">
-                                <i class="fas fa-shopping-bag text-white me-2"></i>
+                                <i class="fas fa-shopping-bag text-white me-5"></i>
                                 Safe Protein
                             </h1>
                         </RouterLink>
@@ -358,6 +358,9 @@ function syncAuth() {
 async function logout() {
     try {
         await api.post('/logout')
+    } catch (error) {
+        console.error('Server logout failed:', error)
+        alert('Server logout failed. Your local session has been cleared.')
     } finally {
         localStorage.removeItem('safeprotein_token')
         localStorage.removeItem('safeprotein_customer')
